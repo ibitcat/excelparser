@@ -4,40 +4,34 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 项目概述
 
-基于 Go 的 Excel 配置表解析器，用于游戏开发。支持将 `.xlsx` 文件转换为 Lua 或 JSON 格式，并提供两种运行模式：
+基于 Go 的 Excel 配置表解析器，用于游戏开发。支持将 `.xlsx` 文件转换为 Lua、JSON 或 C#（MessagePack）格式，并提供两种运行模式：
 
-- **GUI 模式**（默认）：基于 Wails v3 + Vue 3 的桌面应用
+- **GUI 模式**（默认）：基于 [Viva](https://github.com/vivaui/viva) 的纯 Go 原生 GPU 桌面应用（无 WebView，无需前端构建）
 - **CLI 模式**（build tag `cli`）：纯命令行工具
 
 ## 构建与运行
 
 ### 依赖工具
 
-- Go 1.25+
-- [Wails v3](https://v3.wails.io/)（GUI 开发）
-- [Task](https://taskfile.dev/)（任务运行器）
-- Node.js + npm（前端依赖）
+- Go 1.26+
 
 ### 常用命令
 
 ```bash
-# GUI 开发模式（热重载）
-task dev
+# 运行 GUI 版本
+go run .
 
-# 构建 GUI 版本（Windows）
-task build
+# 构建 GUI 版本（Windows，隐藏控制台窗口）
+go build -trimpath -ldflags "-w -s -H windowsgui" -o bin/excelparser.exe .
 
 # 构建 CLI 版本
-go build -tags cli -o excelparser_cli.exe
+go build -tags cli -trimpath -ldflags "-w -s" -o bin/excelparser_cli.exe .
+
+# 运行全部测试（含 Viva 无头 UI 测试与属性检查）
+go test -tags vivadev ./... -count=1
 
 # 运行 CLI
-./excelparser_cli --path=./xlsx --server=lua --client=json --indent --force
-
-# 前端依赖安装
-cd frontend && npm install
-
-# 生成 Wails 绑定（Go → TS 类型）
-wails3 generate bindings
+./bin/excelparser_cli --path=./xlsx --server=lua --client=json --indent --force
 ```
 
 ### CLI 参数
@@ -73,16 +67,17 @@ wails3 generate bindings
 - **[core/type.go](core/type.go)**：类型系统，10 种基础类型 + 复合类型；`checkJsonVal` 递归验证 JSON 结构
 - **[core/formater.go](core/formater.go)**：`iFormater` 策略接口，由 `LuaFormater` 和 `JsonFormater` 实现
 - **[core/defines.go](core/defines.go)**：全局标志 `GFlags`、常量定义
-- **[service/fileservice.go](service/fileservice.go)**：Wails 服务层，桥接 Go 后端与 Vue 前端
-- **[frontend/src/](frontend/src/)**：Vue 3 前端，组件在 `components/` 目录
+- **[service/service.go](service/service.go)**：纯 Go 业务服务层，负责 `.excelparser.json` 读写、文件扫描、打开文件/目录与导出事件调度
+- **[gui/](gui/)**：基于 `vivaui/viva` 的原生桌面界面（`theme.go`、`model.go`、`config_section.go`、`options_bar.go`、`file_table.go`、`status_bar.go`、`app.go`）
+- **[assets/](assets/)**：嵌入应用窗口图标
 
-### GUI 架构（Wails v3）
+### GUI 架构（Viva）
 
-- `main.go` 注册 `FileService` 为 Wails 服务
-- `service.FileService` 方法自动绑定为前端可调用的 TypeScript API
-- 导出进度通过 `export-progress` 事件从 Go 推送到 Vue 前端
-- 配置持久化到 `.excelparser.json`（工作目录）
-- 注意 frontend/bindings/ 目录下的自动生成文件，包含 Go → TS 类型定义，不要修改
+- `main.go`（`//go:build !cli`）调用 `gui.Run()` 启动原生窗口（Direct3D 11 / Metal / Vulkan）
+- 页面状态统一由窗口线程上的 `gui.Model` 管理，窗口空闲时零轮询
+- 后台 `core.Run` 进度事件通过 `app.Delivery.Post` 安全投递回窗口线程更新表格状态胶囊与多错误 `HoverCard`
+- 配置持久化到 `.excelparser.json`（工作目录，300ms 防抖写入）
+- 通过 `gui/gui_test.go` 使用 Viva `app.Driver` 与 `headless.CheckLayout` 执行无头自动化测试
 
 ## Excel 表头格式
 
