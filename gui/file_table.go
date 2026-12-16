@@ -70,61 +70,63 @@ func (m *Model) renderFileRow(r ui.ListRow) {
 	}
 	r.Element.
 		FillWidth().
-		Height(34).
-		PadSides(0, 14, 0, 14).
-		Items(ui.Center).
-		Gap(8).
+		Height(35).
 		Background(rowBg).
 		Hover(ui.Look{}.Background(colorRowHover.Over(rowBg)))
 
-	// Column 1: selection checkbox
-	ui.Row().Width(colCheckWidth).Shrink(0).Justify(ui.Center).Items(ui.Center).Children(func() {
-		ui.Checkbox(&row.Selected, "").
-			Label("选择 " + row.Filename).
-			Disabled(m.isExporting)
-	})
+	ui.Column().FillWidth().Children(func() {
+		ui.Row().FillWidth().Height(34).PadSides(0, 14, 0, 14).Items(ui.Center).Gap(8).Children(func() {
+			// Column 1: selection checkbox
+			ui.Row().Width(colCheckWidth).Shrink(0).Justify(ui.Center).Items(ui.Center).Children(func() {
+				ui.Checkbox(&row.Selected, "").
+					Label("选择 " + row.Filename).
+					Disabled(m.isExporting)
+			})
 
-	// Column 2: filename (monospace blue, ellipsis with tooltip)
-	ui.Row().Grow(2).Basis(0).MinWidth(180).Items(ui.Center).Clip().Children(func() {
-		ui.Text(row.Filename).
-			Mono().
-			FontSize(11.5).
-			Color(colorFilename).
-			Ellipsis().
-			EllipsisTooltip(true)
-	})
+			// Column 2: filename (monospace blue, ellipsis with tooltip)
+			ui.Row().Grow(2).Basis(0).MinWidth(180).Items(ui.Center).Clip().Children(func() {
+				ui.Text(row.Filename).
+					Mono().
+					FontSize(11.5).
+					Color(colorFilename).
+					Ellipsis().
+					EllipsisTooltip(true)
+			})
 
-	// Column 3: file status chip
-	ui.Row().Width(colStatusWidth).Shrink(0).Justify(ui.Center).Items(ui.Center).Children(func() {
-		if row.NeedParse {
-			renderStatusChip("就绪", chipReady)
-		} else {
-			renderStatusChip("—", chipIdle)
-		}
-	})
+			// Column 3: file status chip
+			ui.Row().Width(colStatusWidth).Shrink(0).Justify(ui.Center).Items(ui.Center).Children(func() {
+				if row.NeedParse {
+					renderStatusChip("就绪", chipReady)
+				} else {
+					renderStatusChip("—", chipIdle)
+				}
+			})
 
-	// Column 4: export status chip
-	ui.Row().Width(colStatusWidth).Shrink(0).Justify(ui.Center).Items(ui.Center).Children(func() {
-		switch row.ExportStage {
-		case "start":
-			renderStatusChip("导出中", chipExporting)
-		case "finish":
-			switch row.ExportResult {
-			case core.ExportResultSuccess:
-				renderStatusChip("成功", chipReady)
-			case core.ExportResultSkipped:
-				renderStatusChip("跳过", chipPending)
-			default:
-				renderStatusChip("失败", chipError)
-			}
-		default:
-			renderStatusChip("—", chipIdle)
-		}
-	})
+			// Column 4: export status chip
+			ui.Row().Width(colStatusWidth).Shrink(0).Justify(ui.Center).Items(ui.Center).Children(func() {
+				switch row.ExportStage {
+				case "start":
+					renderStatusChip("导出中", chipExporting)
+				case "finish":
+					switch row.ExportResult {
+					case core.ExportResultSuccess:
+						renderStatusChip("成功", chipReady)
+					case core.ExportResultSkipped:
+						renderStatusChip("跳过", chipPending)
+					default:
+						renderStatusChip("失败", chipError)
+					}
+				default:
+					renderStatusChip("—", chipIdle)
+				}
+			})
 
-	// Column 5: detail chip / multi-error hover card
-	ui.Row().Grow(1).Basis(0).MinWidth(120).Justify(ui.Center).Items(ui.Center).Clip().Children(func() {
-		m.renderDetailCell(row)
+			// Column 5: detail chip / multi-error hover card
+			ui.Row().Grow(1).Basis(0).MinWidth(120).Justify(ui.Center).Items(ui.Center).Clip().Children(func() {
+				m.renderDetailCell(row)
+			})
+		})
+		ui.Row().FillWidth().Height(1).Background(colorBorder)
 	})
 
 	// Row context menu (disabled while exporting)

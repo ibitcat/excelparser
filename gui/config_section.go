@@ -96,8 +96,9 @@ func (m *Model) renderPathGroup(label string, value *string, placeholder string,
 	ui.Row().FillWidth().Items(ui.Center).Gap(7).Children(func() {
 		renderRightLabel(label)
 		ui.TextField(value, label, placeholder).Mono().FontSize(12).Grow(1).MinWidth(0).Disabled(disabled)
-		browseLabel := "浏览"
-		btn := ui.Button(browseLabel).Outline().Shrink(0).Disabled(disabled).Label("浏览" + label)
+		btn := ui.Button("浏览" + label).Outline().Width(52).Shrink(0).Disabled(disabled).Children(func() {
+			ui.Text("浏览").FontSize(12).Color(colorText)
+		})
 		if btn.Clicked() {
 			m.BrowsePath(pathType, "选择"+label)
 		}

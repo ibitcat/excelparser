@@ -47,9 +47,11 @@ var (
 )
 
 // AppTheme builds the customized light Viva theme matching the original UI tokens.
+// Background stays white so TextField, MultiSelect, and Outline buttons render with crisp
+// white surfaces while the page root container explicitly paints colorBg (#F2F2F7).
 func AppTheme() gfx.Theme {
 	t := gfx.LightTheme()
-	t.Background = colorBg
+	t.Background = colorSurface
 	t.Foreground = colorText
 	t.Card = colorSurface
 	t.CardForeground = colorText
@@ -61,6 +63,8 @@ func AppTheme() gfx.Theme {
 	t.Border = colorBorder
 	t.Input = colorBorderDark
 	t.Hover = gfx.RGB(0xF5, 0xF5, 0xF7)
+	t.Secondary = colorSurface
+	t.SecondaryForeground = colorText
 	t.Primary = colorBlue
 	t.PrimaryForeground = colorSurface
 	t.Selection = colorBlue

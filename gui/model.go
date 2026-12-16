@@ -52,8 +52,8 @@ func NewRealBackend(svc *service.FileService) Backend {
 	return &realBackend{svc: svc}
 }
 
-func (b *realBackend) LoadConfig() *service.AppConfig                  { return b.svc.LoadConfig() }
-func (b *realBackend) SaveConfig(config *service.AppConfig) error      { return b.svc.SaveConfig(config) }
+func (b *realBackend) LoadConfig() *service.AppConfig             { return b.svc.LoadConfig() }
+func (b *realBackend) SaveConfig(config *service.AppConfig) error { return b.svc.SaveConfig(config) }
 func (b *realBackend) GetXlsxList(path string) ([]service.XlsxListItem, error) {
 	return b.svc.GetXlsxList(path)
 }
