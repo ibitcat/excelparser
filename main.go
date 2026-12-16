@@ -3,10 +3,12 @@
 package main
 
 import (
-	_ "excelparser/assets"
+	"excelparser/gui"
 	"log"
 )
 
 func main() {
-	log.Println("initializing viva gui")
+	if err := gui.Run(); err != nil {
+		log.Fatal(err)
+	}
 }
