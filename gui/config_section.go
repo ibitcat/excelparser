@@ -13,18 +13,18 @@ func (m *Model) renderConfigSection() {
 
 	ui.Column().FillWidth().Background(colorSurface).Children(func() {
 		ui.Row().FillWidth().PadSides(12, 18, 11, 18).Items(ui.Stretch).Children(func() {
-			// Left panel: 3 path groups (490px)
-			ui.Column().Width(490).Shrink(0).Gap(7).Justify(ui.Center).Children(func() {
+			// Left panel: 3 path groups (435px, leaving enough width for 3 format chips without +1 folding)
+			ui.Column().Width(435).Shrink(0).Gap(7).Justify(ui.Center).Children(func() {
 				m.renderPathGroup("配置路径", &m.configPath, "请选择配置路径", 1, disabled)
 				m.renderPathGroup("输出路径", &m.outputPath, "请选择导出路径", 2, disabled)
 				m.renderPathGroup("翻译路径", &m.translatePath, "请选择翻译路径", 3, disabled)
 			})
 
 			// Vertical divider
-			ui.Row().Width(1).Shrink(0).MarginSides(2, 18, 2, 18).Background(colorBorder)
+			ui.Row().Width(1).Shrink(0).MarginSides(2, 14, 2, 14).Background(colorBorder)
 
 			// Middle panel: server/client formats + target language
-			ui.Column().Grow(1).MinWidth(320).Gap(7).Justify(ui.Center).Children(func() {
+			ui.Column().Grow(1).MinWidth(350).Gap(7).Justify(ui.Center).Children(func() {
 				// Server formats
 				ui.Row().FillWidth().Items(ui.Center).Gap(7).Children(func() {
 					renderRightLabel("服务器格式")
@@ -34,7 +34,7 @@ func (m *Model) renderConfigSection() {
 						EmptyLabel:  "无匹配格式",
 						Options:     m.serverOptsScope,
 						Removes:     m.serverRemScope,
-					}).Grow(1).MinWidth(200).MaxWidth(380).Disabled(disabled)
+					}).Grow(1).MinWidth(280).MaxWidth(420).Disabled(disabled)
 				})
 
 				// Client formats
@@ -46,7 +46,7 @@ func (m *Model) renderConfigSection() {
 						EmptyLabel:  "无匹配格式",
 						Options:     m.clientOptsScope,
 						Removes:     m.clientRemScope,
-					}).Grow(1).MinWidth(200).MaxWidth(380).Disabled(disabled)
+					}).Grow(1).MinWidth(280).MaxWidth(420).Disabled(disabled)
 				})
 
 				// Target language (filterable, taggable, clearable)
@@ -55,7 +55,7 @@ func (m *Model) renderConfigSection() {
 					langBox := m.langAuto.View(&m.langField, "目标语言", "选择或输入目标语言", autocomplete.Spec{
 						Options: m.langOptions,
 						MaxRows: 6,
-					}).Grow(1).MinWidth(200).MaxWidth(380).Disabled(disabled)
+					}).Grow(1).MinWidth(280).MaxWidth(420).Disabled(disabled)
 					if m.langField.Text() != "" && !disabled {
 						langBox = langBox.Action(iconClear, "清除目标语言")
 						if langBox.ActionClicked() {
@@ -66,7 +66,7 @@ func (m *Model) renderConfigSection() {
 			})
 
 			// Vertical divider
-			ui.Row().Width(1).Shrink(0).MarginSides(2, 18, 2, 18).Background(colorBorder)
+			ui.Row().Width(1).Shrink(0).MarginSides(2, 14, 2, 14).Background(colorBorder)
 
 			// Right panel: action buttons
 			ui.Column().Shrink(0).Gap(8).Justify(ui.Center).Children(func() {

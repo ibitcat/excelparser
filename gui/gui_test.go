@@ -513,3 +513,19 @@ func TestBrowseDirectoryRunsAfterEventPassWithoutReentry(t *testing.T) {
 		t.Fatalf("outputPath = %q, want D:/picked_once", h.model.outputPath)
 	}
 }
+
+func TestThreeFormatsFitWithoutOverflowAtMinWidth(t *testing.T) {
+	b := newMockBackend()
+	b.config.ServerFmts = []string{"lua", "json", "csharp"}
+	b.config.ClientFmts = []string{"lua", "json", "csharp"}
+	h := openTestApp(t, b)
+
+	for _, want := range []string{"lua", "json", "csharp"} {
+		if !h.hasText(want) {
+			t.Errorf("expected format chip %q to be visible without collapsing", want)
+		}
+	}
+	if h.hasText("+1") || h.hasText("+2") {
+		t.Fatal("format multiselect unexpectedly collapsed chips into +N badge at 1024px width")
+	}
+}
