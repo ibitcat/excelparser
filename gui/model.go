@@ -5,6 +5,8 @@ import (
 	"excelparser/core"
 	"excelparser/service"
 	"fmt"
+	"os"
+	"path/filepath"
 	"slices"
 	"sync"
 	"time"
@@ -75,9 +77,17 @@ func (b *realBackend) StartExport(files []string, onProgress func(service.Export
 	return b.svc.StartExport(files, onProgress)
 }
 func (b *realBackend) PickDirectory(title, initialDir string) (string, error) {
+	resolved := ""
+	if initialDir != "" {
+		if abs, err := filepath.Abs(initialDir); err == nil {
+			if stat, err := os.Stat(abs); err == nil && stat.IsDir() {
+				resolved = abs
+			}
+		}
+	}
 	return app.OpenDirectory(app.OpenDirectoryOptions{
 		Title:            title,
-		InitialDirectory: initialDir,
+		InitialDirectory: resolved,
 	})
 }
 
@@ -147,6 +157,7 @@ type Model struct {
 
 	// Status & notifications
 	isExporting bool
+	pickingDir  bool
 	statusText  string
 	loadingCfg  bool
 	toaster     ui.Toaster
@@ -357,6 +368,12 @@ func (m *Model) ReloadFiles() {
 }
 
 func (m *Model) BrowsePath(pathType int, title string) {
+	if m.pickingDir || m.isExporting {
+		return
+	}
+	m.pickingDir = true
+	defer func() { m.pickingDir = false }()
+
 	var initial string
 	switch pathType {
 	case 1:

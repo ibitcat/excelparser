@@ -479,3 +479,37 @@ func TestClearTargetLanguageButton(t *testing.T) {
 		t.Fatalf("expected backend i18nLang cleared, got %q", b.i18nLang)
 	}
 }
+
+// Regression test: opening a native modal directory picker on Windows pumps WM_PAINT
+// while IFileOpenDialog::Show is on the stack. If PickDirectory runs during the click
+// event pass (before EndEventPass), a nested paint sees Clicked()==true again and
+// recursively stacks dialogs that cannot be dismissed.
+func TestBrowseDirectoryRunsAfterEventPassWithoutReentry(t *testing.T) {
+	b := newMockBackend()
+	var h *testHarness
+	pickCalls := 0
+	deliveringDuringPick := false
+
+	b.pickDirFn = func(title, initial string) (string, error) {
+		pickCalls++
+		deliveringDuringPick = h.canvas.Delivering()
+		// Simulate Windows modal dialog pumping a repaint while open
+		if pickCalls == 1 {
+			_ = h.driver.Resize(1024, 768)
+		}
+		return "D:/picked_once", nil
+	}
+
+	h = openTestApp(t, b)
+	h.clickLabel("浏览输出路径")
+
+	if deliveringDuringPick {
+		t.Fatal("PickDirectory ran inside click event pass (canvas.Delivering() == true); modal WM_PAINT will re-trigger Clicked()")
+	}
+	if pickCalls != 1 {
+		t.Fatalf("PickDirectory called %d times, want 1", pickCalls)
+	}
+	if h.model.outputPath != "D:/picked_once" {
+		t.Fatalf("outputPath = %q, want D:/picked_once", h.model.outputPath)
+	}
+}

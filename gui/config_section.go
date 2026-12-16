@@ -100,7 +100,10 @@ func (m *Model) renderPathGroup(label string, value *string, placeholder string,
 			ui.Text("浏览").FontSize(12).Color(colorText)
 		})
 		if btn.Clicked() {
-			m.BrowsePath(pathType, "选择"+label)
+			pt, t := pathType, "选择"+label
+			ui.After(func() {
+				m.BrowsePath(pt, t)
+			})
 		}
 	})
 }
