@@ -27,23 +27,23 @@ const (
 func (m *Model) renderFileTable() {
 	ui.Column().FillWidth().Grow(1).Background(colorBg).Children(func() {
 		// Fixed header row
-		ui.Column().FillWidth().Background(colorSurface).Children(func() {
-			ui.Row().FillWidth().PadSides(7, 14, 7, 14).Items(ui.Center).Gap(8).Children(func() {
+		ui.Column().FillWidth().Background(colorTableHeaderBg).Children(func() {
+			ui.Row().FillWidth().PadSides(8, 14, 8, 14).Items(ui.Center).Gap(8).Children(func() {
 				ui.Row().Width(colCheckWidth).Shrink(0).Justify(ui.Center).Items(ui.Center)
 				ui.Row().Grow(2).Basis(0).MinWidth(180).Items(ui.Center).Children(func() {
-					ui.Text("文件名").FontSize(10.5).Bold().Color(colorText2)
+					ui.Text("文件名").FontSize(11).Bold().Color(colorTableHeaderText)
 				})
 				ui.Row().Width(colStatusWidth).Shrink(0).Justify(ui.Center).Items(ui.Center).Children(func() {
-					ui.Text("文件状态").FontSize(10.5).Bold().Color(colorText2)
+					ui.Text("文件状态").FontSize(11).Bold().Color(colorTableHeaderText)
 				})
 				ui.Row().Width(colStatusWidth).Shrink(0).Justify(ui.Center).Items(ui.Center).Children(func() {
-					ui.Text("导出状态").FontSize(10.5).Bold().Color(colorText2)
+					ui.Text("导出状态").FontSize(11).Bold().Color(colorTableHeaderText)
 				})
 				ui.Row().Grow(1).Basis(0).MinWidth(120).Justify(ui.Center).Items(ui.Center).Children(func() {
-					ui.Text("详情").FontSize(10.5).Bold().Color(colorText2)
+					ui.Text("详情").FontSize(11).Bold().Color(colorTableHeaderText)
 				})
 			})
-			ui.Row().FillWidth().Height(1).Background(colorBorder)
+			ui.Row().FillWidth().Height(1).Background(colorTableHeaderLine)
 		})
 
 		// Body: virtualized list or empty placeholder
